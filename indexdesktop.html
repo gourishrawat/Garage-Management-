@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maa Narmada Motors - Garage Management</title>
+    <link rel="icon" href="logo.png" type="image/x-icon">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        crossorigin="anonymous">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Forget Password CSS -->
+    <link href="forget-password.css" rel="stylesheet">
+    <style>
+        /* Base styles for responsiveness */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            animation: gradientAnimation 10s ease infinite;
+            padding: 20px;
+        }
+
+        @keyframes gradientAnimation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .login-card {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.8s ease-out;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-card h2 {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #2575fc;
+            box-shadow: 0 0 0 0.25rem rgba(37, 117, 252, 0.25);
+        }
+
+        .btn-primary {
+            background-color: #2575fc;
+            border-color: #2575fc;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: #1a5edb;
+            border-color: #1a5edb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(37, 117, 252, 0.4);
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+            flex-direction: column;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: #343a40;
+            color: #ffffff;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+            transition: all 0.3s ease-in-out;
+            transform: translateX(-280px);
+            z-index: 1000;
+            top: 0;
+            left: 0;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar:hover {
+            transform: translateX(0);
+        }
+
+        .sidebar h3 {
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #ffffff;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .sidebar-nav .nav-link {
+            color: #e0e0e0;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .sidebar-nav .nav-link:hover,
+        .sidebar-nav .nav-link.active {
+            background-color: #495057;
+            color: #ffffff;
+            transform: translateX(5px);
+        }
+
+        .sidebar-nav .nav-link svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+            transition: margin-left 0.3s ease-in-out;
+            margin-left: 0;
+            width: 100%;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .header {
+            background-color: #ffffff;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+            order: 2;
+            flex: 1;
+            text-align: center;
+        }
+
+        .header .user-info {
+            font-size: 0.9rem;
+            color: #666;
+            order: 3;
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Table styles */
+        .table-responsive {
+            border-radius: 15px;
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .table {
+            margin-bottom: 0;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .table th, 
+        .table td {
+            vertical-align: middle;
+            padding: 0.75rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Specific column widths for All Customers table */
+        #allCustomersTable th:nth-child(1), 
+        #allCustomersTable td:nth-child(1) {
+            width: 8%; /* Date */
+        }
+        #allCustomersTable th:nth-child(2), 
+        #allCustomersTable td:nth-child(2) {
+            width: 10%; /* Vehicle No */
+        }
+        #allCustomersTable th:nth-child(3), 
+        #allCustomersTable td:nth-child(3) {
+            width: 12%; /* Customer */
+        }
+        #allCustomersTable th:nth-child(4), 
+        #allCustomersTable td:nth-child(4) {
+            width: 10%; /* Mobile */
+        }
+        #allCustomersTable th:nth-child(5), 
+        #allCustomersTable td:nth-child(5) {
+            width: 8%; /* Type */
+        }
+        #allCustomersTable th:nth-child(6), 
+        #allCustomersTable td:nth-child(6) {
+            width: 15%; /* Description */
+        }
+        #allCustomersTable th:nth-child(7), 
+        #allCustomersTable td:nth-child(7) {
+            width: 12%; /* Parts Used */
+        }
+        #allCustomersTable th:nth-child(8), 
+        #allCustomersTable td:nth-child(8) {
+            width: 8%; /* Cost */
+        }
+        #allCustomersTable th:nth-child(9), 
+        #allCustomersTable td:nth-child(9) {
+            width: 8%; /* Payment */
+        }
+        #allCustomersTable th:nth-child(10), 
+        #allCustomersTable td:nth-child(10) {
+            width: 9%; /* Actions */
+        }
+
+        /* Error styling for invalid inputs */
+        .is-invalid {
+            border-color: #dc3545;
+            padding-right: calc(1.5em + 0.75rem);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+
+        .invalid-feedback {
+            display: none;
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: 0.875em;
+            color: #dc3545;
+        }
+
+        .is-invalid ~ .invalid-feedback {
+            display: block;
+        }
+
+        .table thead th {
+            background-color: #e9ecef;
+            color: #555;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #fbfbfb;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+            transform: translateY(-1px);
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background-color: #e0a800;
+            border-color: #d39e00;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+            transform: translateY(-1px);
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            border-color: #17a2b8;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+            border-color: #117a8b;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+            transform: translateY(-1px);
+        }
+
+        .alert {
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease-out;
+            padding: 0.75rem 1.25rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: zoomIn 0.3s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .modal-footer {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .dashboard-card {
+            background-color: #ffffff;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .dashboard-card .icon {
+            font-size: 2rem;
+            color: #2575fc;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-card p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0;
+        }
+
+        /* Search and filter styles */
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            border-radius: 20px;
+            padding-left: 40px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236c757d' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 15px center;
+            background-size: 16px 16px;
+        }
+
+        .filter-dropdown {
+            min-width: 150px;
+        }
+
+        /* Payment status badges */
+        .badge-paid {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .badge-unpaid {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* Export button group */
+        .export-btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 576px) {
+            .login-card {
+                padding: 2.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header .user-info {
+                width: auto;
+                margin-top: 0;
+                text-align: right;
+                order: 2;
+            }
+
+            .dashboard-card {
+                padding: 20px;
+            }
+
+            .dashboard-card .icon {
+                font-size: 2.5rem;
+            }
+
+            .dashboard-card h4 {
+                font-size: 1.2rem;
+            }
+
+            .dashboard-card p {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-container {
+                flex-direction: row;
+            }
+
+            .sidebar {
+                transform: translateX(-280px);
+                position: fixed;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .main-content.expanded {
+                margin-left: 280px;
+                width: calc(100% - 280px);
+            }
+
+            .header h1 {
+                text-align: left;
+                order: 1;
+                flex: none;
+            }
+
+            .header .user-info {
+                order: 2;
+                text-align: right;
+            }
+
+            .table th,
+            .table td {
+                padding: 1rem;
+            }
+
+            .card-header {
+                padding: 1.25rem 1.5rem;
+                font-size: 1.25rem;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .table-responsive {
+                overflow-x: visible;
+            }
+        }
+
+        /* Utility classes for icons */
+        .icon-small {
+            width: 16px;
+            height: 16px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+
+        /* Custom toggle button for sidebar */
+        .sidebar-toggler {
+            background: none;
+            border: none;
+            color: #333;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+            z-index: 1001;
+            display: block;
+            order: 1;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-toggler:hover {
+            transform: scale(1.1);
+        }
+
+        /* Overlay for mobile sidebar */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Form adjustments for mobile */
+        .form-control,
+        .form-select {
+            font-size: 0.9rem;
+        }
+
+        /* Button adjustments for mobile */
+        .btn {
+            white-space: nowrap;
+        }
+
+        /* Table cell text wrapping */
+        .table td {
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        /* Toast positioning */
+        .toast-container {
+            z-index: 1100;
+        }
+
+        /* Payment toggle switch */
+        .payment-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #28a745;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <h2 class="mb-4">Maa Narmada Motors</h2>
+            <h3 class="text-center mb-4 text-muted fs-5">Garage Management System</h3>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" placeholder="Enter password" required>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="#" id="forgetPasswordLink" class="text-decoration-none">Forgot Password?</a>
+                </div>
+                <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="dashboard-container d-none">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <h3>Maa Narmada Motors</h3>
+            <ul class="nav flex-column sidebar-nav">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-page="home">
+                        <i class="fas fa-home"></i>
+                        Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="services">
+                        <i class="fas fa-car"></i>
+                        Add Customers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="allCustomers">
+                        <i class="fas fa-users"></i>
+                        All Customers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="parts">
+                        <i class="fas fa-wrench"></i>
+                        Add Parts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="allParts">
+                        <i class="fas fa-box-open"></i>
+                        View All Parts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="reports">
+                        <i class="fas fa-chart-line"></i>
+                        Reports
+                    </a>
+                </li>
+                <li class="nav-item mt-auto">
+                    <a class="nav-link" href="#" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="header">
+                <button class="sidebar-toggler" id="sidebarToggler">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Dashboard</h1>
+                <div class="user-info">
+                    Logged in as: <span id="currentUserId"></span> (<span id="currentUserRole"></span>)
+                </div>
+            </div>
+
+            <!-- Home Section -->
+            <div id="homeSection" class="content-section">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="dashboard-card">
+                            <div class="icon"><i class="fas fa-rupee-sign"></i></div>
+                            <h4>Today's Revenue</h4>
+                            <p id="todayRevenue">₹0.00</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dashboard-card">
+                            <div class="icon"><i class="fas fa-car"></i></div>
+                            <h4>Total Services Today</h4>
+                            <p id="totalServicesToday">0</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dashboard-card">
+                            <div class="icon"><i class="fas fa-wrench"></i></div>
+                            <h4>Parts Low Stock</h4>
+                            <p id="lowStockParts">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                Recent Services
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Vehicle No.</th>
+                                                <th>Customer</th>
+                                                <th>Service Type</th>
+                                                <th>Cost</th>
+                                                <th>Payment</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recentServicesTableBody">
+                                            <!-- Recent services will be loaded here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mt-4">
+                    <div class="col-md-6">
+                        <button id="exportDataBtn" class="btn btn-info w-100 py-2 shadow-sm">
+                            <i class="fas fa-download icon-small"></i>
+                            Export All Data
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button id="resetAppBtn" class="btn btn-danger w-100 py-2 shadow-sm">
+                            <i class="fas fa-sync-alt icon-small"></i>
+                            Reset Application
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services Section -->
+            <div id="servicesSection" class="content-section d-none">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        Add/Edit Service
+                    </div>
+                    <div class="card-body">
+                        <form id="serviceForm">
+                            <input type="hidden" id="serviceId">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="serviceDate" class="form-label">Date</label>
+                                    <input type="date" class="form-control rounded-pill" id="serviceDate" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="vehicleType" class="form-label">Vehicle Type</label>
+                                    <select class="form-select rounded-pill" id="vehicleType" required>
+                                        <option value="">Select Type</option>
+                                        <option value="2-Wheeler">2-Wheeler</option>
+                                        <option value="4-Wheeler">4-Wheeler</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customerName" class="form-label">Customer Name</label>
+                                    <input type="text" class="form-control rounded-pill" id="customerName"
+                                        placeholder="Customer Name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customerMobile" class="form-label">Customer Mobile</label>
+                                    <input type="tel" class="form-control rounded-pill" id="customerMobile"
+                                        placeholder="Customer Mobile" required>
+                                    <div class="invalid-feedback">Please enter a valid 10-digit mobile number</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="vehicleNumber" class="form-label">Vehicle Number</label>
+                                    <input type="text" class="form-control rounded-pill" id="vehicleNumber"
+                                        placeholder="Vehicle Number" required>
+                                    <div class="invalid-feedback">Please enter a valid vehicle number (up to 10 alphanumeric characters)</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Payment Status</label>
+                                    <div class="payment-toggle">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="paymentStatus">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <span id="paymentStatusText">Unpaid</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="serviceDescription" class="form-label">Work Done / Service Description</label>
+                                    <textarea class="form-control rounded-lg" id="serviceDescription" rows="3"
+                                        placeholder="Describe work done, e.g., Oil Change, Full Wash, Brake Repair"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="serviceCost" class="form-label">Service Cost (₹)</label>
+                                    <input type="number" step="0.01" class="form-control rounded-pill" id="serviceCost"
+                                        placeholder="Cost" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="partsUsed" class="form-label">Parts Used (Comma Separated)</label>
+                                    <input type="text" class="form-control rounded-pill" id="partsUsed"
+                                        placeholder="e.g., Oil Filter, Spark Plug (Optional)">
+                                </div>
+                                <div class="col-12 text-end">
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                        <i class="fas fa-save icon-small"></i>
+                                        Save Service
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Customers Section -->
+            <div id="allCustomersSection" class="content-section d-none">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                        <span>All Customer Services</span>
+                        <div class="export-btn-group">
+                            <button id="exportCustomerDataBtn" class="btn btn-success">
+                                <i class="fas fa-file-excel"></i> Export Customer Data
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-container">
+                            <input type="text" id="customerSearchInput" class="form-control search-box" placeholder="Search services...">
+                            <select id="paymentFilter" class="form-select filter-dropdown">
+                                <option value="all">All Payments</option>
+                                <option value="paid">Paid Only</option>
+                                <option value="unpaid">Unpaid Only</option>
+                            </select>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="allCustomersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Vehicle No.</th>
+                                        <th>Customer</th>
+                                        <th>Mobile</th>
+                                        <th>Type</th>
+                                        <th>Description</th>
+                                        <th>Parts Used</th>
+                                        <th>Cost (₹)</th>
+                                        <th>Payment</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allCustomersTableBody">
+                                    <!-- All services will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parts Section -->
+            <div id="partsSection" class="content-section d-none">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        Add/Edit Part
+                    </div>
+                    <div class="card-body">
+                        <form id="partForm">
+                            <input type="hidden" id="partId">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="partName" class="form-label">Part Name</label>
+                                    <input type="text" class="form-control rounded-pill" id="partName"
+                                        placeholder="e.g., Oil Filter" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="partQuantity" class="form-label">Quantity</label>
+                                    <input type="number" class="form-control rounded-pill" id="partQuantity"
+                                        placeholder="Current stock" required min="0">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="partCost" class="form-label">Unit Cost (₹)</label>
+                                    <input type="number" step="0.01" class="form-control rounded-pill" id="partCost"
+                                        placeholder="Cost per unit" required min="0">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="reorderLevel" class="form-label">Reorder Level</label>
+                                    <input type="number" class="form-control rounded-pill" id="reorderLevel"
+                                        placeholder="Order when stock is below" required min="0">
+                                </div>
+                                <div class="col-12 text-end">
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                        <i class="fas fa-save icon-small"></i>
+                                        Save Part
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Parts Section -->
+            <div id="allPartsSection" class="content-section d-none">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                        <span>All Parts Inventory</span>
+                        <div class="export-btn-group">
+                            <button id="exportPartsDataBtn" class="btn btn-success">
+                                <i class="fas fa-file-excel"></i> Export Parts Data
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-container">
+                            <input type="text" id="partsSearchInput" class="form-control search-box" placeholder="Search parts...">
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Part Name</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Cost (₹)</th>
+                                        <th>Reorder Level</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allPartsTableBody">
+                                    <!-- All parts will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reportsSection" class="content-section d-none">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        Revenue Reports
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="reportStartDate" class="form-label">Start Date</label>
+                                <input type="date" class="form-control rounded-pill" id="reportStartDate">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="reportEndDate" class="form-label">End Date</label>
+                                <input type="date" class="form-control rounded-pill" id="reportEndDate">
+                            </div>
+                            <div class="col-12 text-end">
+                                <button id="generateReportBtn" class="btn btn-primary rounded-pill px-4">
+                                    <i class="fas fa-chart-pie icon-small"></i>
+                                    Generate Report
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="dashboard-card">
+                                    <div class="icon"><i class="fas fa-rupee-sign"></i></div>
+                                    <h4>Total Revenue (Selected Period)</h4>
+                                    <p id="totalReportRevenue">₹0.00</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="dashboard-card">
+                                    <div class="icon"><i class="fas fa-car"></i></div>
+                                    <h4>Total Services (Selected Period)</h4>
+                                    <p id="totalReportServices">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmationModalLabel">Confirmation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="confirmationModalMessage">
+                    <!-- Message will be inserted here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger rounded-pill" id="confirmActionBtn">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast for Notifications -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast align-items-center text-white bg-success border-0" role="alert"
+            aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastMessage">
+                    <!-- Message will be inserted here -->
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+<!-- Forget Password Popup -->
+    <div id="forgetPasswordOverlay" class="forget-password-overlay">
+        <div class="forget-password-popup">
+            <button id="closeForgetPassword" class="close-btn">&times;</button>
+            <h3>Reset Password</h3>
+            <p>Enter the 4-digit verification code</p>
+
+            <div class="code-input-container">
+                <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+            </div>
+
+            <button id="verifyCodeBtn" class="btn btn-primary">Verify Code</button>
+
+            <div id="passwordResult" class="password-result">
+                <span id="contactNumber"></span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        crossorigin="anonymous"></script>
+    <!-- XLSX for Excel export -->
+    <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script type="text/javascript">
+        // Global variables for user role
+        let currentUserRole = null; // 'owner' or 'guest'
+        let confirmationModalInstance; // Bootstrap modal instance
+        let sidebarHoverTimeout; // For sidebar hover behavior
+
+        // Data storage in memory, will be synced with localStorage
+        let allServices = [];
+        let allParts = [];
+
+        // --- Utility Functions ---
+        function showToast(message, type = 'success') {
+            const toastElement = document.getElementById('liveToast');
+            const toastMessageElement = document.getElementById('toastMessage');
+            toastMessageElement.textContent = message;
+
+            // Update toast background based on type
+            toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info');
+            toastElement.classList.add(`bg-${type}`);
+
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+        }
+
+        function showConfirmationModal(message, onConfirmCallback) {
+            const modalBody = document.getElementById('confirmationModalMessage');
+            modalBody.textContent = message;
+
+            const confirmBtn = document.getElementById('confirmActionBtn');
+            // Remove previous event listener to prevent multiple calls
+            confirmBtn.onclick = null;
+            confirmBtn.onclick = () => {
+                onConfirmCallback();
+                confirmationModalInstance.hide();
+            };
+
+            confirmationModalInstance.show();
+        }
+
+        // --- Local Storage Data Management ---
+        function loadDataFromLocalStorage() {
+            try {
+                const storedServices = localStorage.getItem('services');
+                if (storedServices) {
+                    allServices = JSON.parse(storedServices);
+                } else {
+                    allServices = [];
+                }
+
+                const storedParts = localStorage.getItem('parts');
+                if (storedParts) {
+                    allParts = JSON.parse(storedParts);
+                } else {
+                    allParts = [];
+                }
+                console.log("Data loaded from localStorage.");
+            } catch (e) {
+                console.error("Error loading data from localStorage:", e);
+                showToast("Error loading saved data.", "danger");
+                allServices = [];
+                allParts = [];
+            }
+            renderAllCustomersTable();
+            renderAllPartsTable();
+            updateDashboardMetrics();
+        }
+
+        function saveDataToLocalStorage() {
+            try {
+                localStorage.setItem('services', JSON.stringify(allServices));
+                localStorage.setItem('parts', JSON.stringify(allParts));
+                console.log("Data saved to localStorage.");
+            } catch (e) {
+                console.error("Error saving data to localStorage:", e);
+                showToast("Error saving data. Local storage might be full.", "danger");
+            }
+        }
+
+        // --- Session Management ---
+        function saveSession() {
+            localStorage.setItem('loggedInUser', currentUserRole);
+        }
+
+        function loadSession() {
+            const loggedInUser = localStorage.getItem('loggedInUser');
+            if (loggedInUser) {
+                currentUserRole = loggedInUser;
+                showDashboard();
+            } else {
+                showLoginPage();
+            }
+        }
+
+        function clearSession() {
+            localStorage.removeItem('loggedInUser');
+        }
+
+        // --- Input Validation ---
+        function validateMobileNumber(input) {
+            const mobileNumber = input.value.trim();
+            const isValid = /^\d{10}$/.test(mobileNumber);
+            
+            if (isValid) {
+                input.classList.remove('is-invalid');
+                return true;
+            } else {
+                input.classList.add('is-invalid');
+                return false;
+            }
+        }
+
+        function validateVehicleNumber(input) {
+            const vehicleNumber = input.value.trim();
+            const isValid = /^[A-Za-z0-9]{1,10}$/.test(vehicleNumber);
+            
+            if (isValid) {
+                input.classList.remove('is-invalid');
+                return true;
+            } else {
+                input.classList.add('is-invalid');
+                return false;
+            }
+        }
+
+        // --- Sidebar Toggle Functions ---
+        function toggleSidebar(show) {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.querySelector('.overlay');
+            
+            if (show) {
+                sidebar.classList.add('active');
+                mainContent.classList.add('expanded');
+                if (window.innerWidth <= 768) {
+                    overlay.classList.add('active');
+                }
+            } else {
+                sidebar.classList.remove('active');
+                mainContent.classList.remove('expanded');
+                overlay.classList.remove('active');
+            }
+        }
+
+        // --- Initialization on DOM Content Loaded ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Initialize Bootstrap modal instance
+                const confirmationModalElement = document.getElementById('confirmationModal');
+                confirmationModalInstance = new bootstrap.Modal(confirmationModalElement);
+
+                // Load session and data
+                loadSession();
+                loadDataFromLocalStorage();
+
+                // Initialize search functionality
+                document.getElementById('customerSearchInput').addEventListener('input', filterCustomerServices);
+                document.getElementById('partsSearchInput').addEventListener('input', filterParts);
+                document.getElementById('paymentFilter').addEventListener('change', filterCustomerServices);
+
+                // Initialize input validation
+                document.getElementById('customerMobile').addEventListener('input', function() {
+                    validateMobileNumber(this);
+                });
+
+                document.getElementById('vehicleNumber').addEventListener('input', function() {
+                    validateVehicleNumber(this);
+                });
+
+                // Payment status toggle
+                document.getElementById('paymentStatus').addEventListener('change', function() {
+                    document.getElementById('paymentStatusText').textContent = this.checked ? 'Paid' : 'Unpaid';
+                });
+
+                // Export buttons
+                document.getElementById('exportCustomerDataBtn').addEventListener('click', exportCustomerData);
+                document.getElementById('exportPartsDataBtn').addEventListener('click', exportPartsData);
+                document.getElementById('exportDataBtn').addEventListener('click', exportAllData);
+
+                // Sidebar hover behavior
+                const sidebar = document.getElementById('sidebar');
+                const sidebarToggler = document.getElementById('sidebarToggler');
+                const overlay = document.querySelector('.overlay');
+                
+                // Show sidebar on hover over toggle button
+                sidebarToggler.addEventListener('mouseenter', () => {
+                    clearTimeout(sidebarHoverTimeout);
+                    toggleSidebar(true);
+                });
+
+                // Hide sidebar when mouse leaves sidebar area
+                sidebar.addEventListener('mouseleave', (e) => {
+                    // Only hide if mouse is not moving to the toggle button
+                    if (!sidebarToggler.contains(e.relatedTarget)) {
+                        sidebarHoverTimeout = setTimeout(() => {
+                            toggleSidebar(false);
+                        }, 300);
+                    }
+                });
+
+                // Keep sidebar open when hovering over it
+                sidebar.addEventListener('mouseenter', () => {
+                    clearTimeout(sidebarHoverTimeout);
+                });
+
+                // Click behavior for mobile
+                sidebarToggler.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) {
+                        toggleSidebar(!sidebar.classList.contains('active'));
+                    }
+                });
+
+                // Overlay click to close sidebar on mobile
+                overlay.addEventListener('click', () => {
+                    toggleSidebar(false);
+                });
+
+                // Close sidebar when clicking outside on desktop
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth > 768 && 
+                        !sidebar.contains(e.target) && 
+                        !sidebarToggler.contains(e.target) && 
+                        sidebar.classList.contains('active')) {
+                        toggleSidebar(false);
+                    }
+                });
+
+                // Adjust sidebar on window resize
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth > 768) {
+                        overlay.classList.remove('active');
+                    } else {
+                        if (sidebar.classList.contains('active')) {
+                            overlay.classList.add('active');
+                        }
+                    }
+                });
+            }
+            catch (error) {
+                console.error("Failed to initialize Bootstrap or load data:", error);
+                showToast("Application error during initialization.", "danger");
+                showLoginPage();
+            }
+        });
+
+        // --- UI State Management (Show/Hide Pages) ---
+        function showLoginPage() {
+            document.getElementById('loginPage').classList.remove('d-none');
+            document.getElementById('dashboardPage').classList.add('d-none');
+            document.getElementById('loginForm').reset(); // Clear login form
+            document.getElementById('loginError').classList.add('d-none'); // Hide error
+            clearSession();
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').classList.add('d-none');
+            document.getElementById('dashboardPage').classList.remove('d-none');
+            showSection('home'); // Default to home section
+            document.getElementById('currentUserId').textContent = "Local User"; // Placeholder for user ID
+            document.getElementById('currentUserRole').textContent = currentUserRole; // Display role
+            applyPermissions(); // Apply permissions after showing dashboard
+            updateDashboardMetrics(); // Ensure dashboard metrics are updated after login
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.add('d-none');
+            });
+            document.getElementById(`${sectionId}Section`).classList.remove('d-none');
+
+            // Update active state in sidebar
+            document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`.sidebar-nav .nav-link[data-page="${sectionId}"]`).classList.add('active');
+
+            // Refresh data when certain sections are shown
+            if (sectionId === 'allCustomers') {
+                renderAllCustomersTable();
+            } else if (sectionId === 'allParts') {
+                renderAllPartsTable();
+            } else if (sectionId === 'home') {
+                updateDashboardMetrics();
+            } else if (sectionId === 'reports') {
+                // Set default report dates to current month
+                const today = new Date();
+                const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+                const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split('T')[0];
+                document.getElementById('reportStartDate').value = firstDayOfMonth;
+                document.getElementById('reportEndDate').value = lastDayOfMonth;
+                generateReport(); // Generate report for current month by default
+            }
+        }
+
+        // --- Login Form Handling ---
+        document.getElementById('loginForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+
+            errorDiv.classList.add('d-none'); // Clear previous errors
+
+            // Hardcoded roles for demonstration
+            if (username === 'owner' && password === 'owner123') {
+                currentUserRole = 'owner';
+                saveSession();
+                showDashboard();
+                showToast("Logged in as Owner!", "success");
+            } else if (username === 'guest' && password === 'guest123') {
+                currentUserRole = 'guest';
+                saveSession();
+                showDashboard();
+                showToast("Logged in as Guest!", "success");
+            } else {
+                errorDiv.textContent = 'Invalid username or password.';
+                errorDiv.classList.remove('d-none');
+                currentUserRole = null;
+                showToast("Login failed. Invalid credentials.", "danger");
+            }
+        });
+
+        // --- Logout Handling ---
+        document.getElementById('logoutBtn').addEventListener('click', function (event) {
+            event.preventDefault();
+            showConfirmationModal("Are you sure you want to log out?", () => {
+                currentUserRole = null; // Clear role on logout
+                clearSession();
+                showLoginPage();
+                showToast("Logged out successfully.", "info");
+            });
+        });
+
+        // --- Sidebar Navigation ---
+        document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                const page = this.dataset.page;
+                if (page === 'logout') {
+                    // Handled by logoutBtn listener
+                } else {
+                    showSection(page);
+                }
+            });
+        });
+
+        // --- Services CRUD Operations ---
+        const serviceForm = document.getElementById('serviceForm');
+        serviceForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            // Validate inputs before submission
+            const isMobileValid = validateMobileNumber(document.getElementById('customerMobile'));
+            const isVehicleValid = validateVehicleNumber(document.getElementById('vehicleNumber'));
+            
+            if (!isMobileValid || !isVehicleValid) {
+                showToast("Please correct the validation errors before submitting.", "warning");
+                return;
+            }
+
+            const serviceId = document.getElementById('serviceId').value;
+            const serviceDate = document.getElementById('serviceDate').value;
+            const vehicleType = document.getElementById('vehicleType').value;
+            const customerName = document.getElementById('customerName').value;
+            const customerMobile = document.getElementById('customerMobile').value;
+            const vehicleNumber = document.getElementById('vehicleNumber').value;
+            const serviceDescription = document.getElementById('serviceDescription').value;
+            const serviceCost = parseFloat(document.getElementById('serviceCost').value);
+            const partsUsed = document.getElementById('partsUsed').value.split(',').map(p => p.trim()).filter(p => p);
+            const paymentStatus = document.getElementById('paymentStatus').checked;
+
+            const serviceData = {
+                id: serviceId || Date.now().toString(), // Generate a unique ID for new services
+                date: serviceDate,
+                vehicleType,
+                customerName,
+                customerMobile,
+                vehicleNumber,
+                description: serviceDescription,
+                cost: serviceCost,
+                partsUsed: partsUsed,
+                paymentStatus: paymentStatus,
+                timestamp: new Date().toISOString() // For sorting
+            };
+
+            try {
+                if (serviceId) {
+                    // Only owner can edit services
+                    if (currentUserRole !== 'owner') {
+                        showToast("Guests cannot edit service records.", "warning");
+                        return;
+                    }
+                    // Update existing service
+                    const index = allServices.findIndex(s => s.id === serviceId);
+                    if (index !== -1) {
+                        allServices[index] = serviceData;
+                        showToast("Service updated successfully!", "success");
+                    } else {
+                        showToast("Service not found for update.", "danger");
+                    }
+                } else {
+                    // Both owner and guest can add new services
+                    allServices.push(serviceData);
+                    showToast("Service added successfully!", "success");
+                }
+                saveDataToLocalStorage();
+                serviceForm.reset();
+                document.getElementById('serviceId').value = ''; // Clear ID after save
+                document.getElementById('paymentStatus').checked = false;
+                document.getElementById('paymentStatusText').textContent = 'Unpaid';
+                renderAllCustomersTable(); // Re-render to reflect changes
+                updateDashboardMetrics(); // Update dashboard after changes
+            } catch (e) {
+                console.error("Error saving service:", e);
+                showToast("Error saving service.", "danger");
+            }
+        });
+
+        function renderAllCustomersTable() {
+            const tbody = document.getElementById('allCustomersTableBody');
+            tbody.innerHTML = ''; // Clear existing rows
+
+            // Sort services by date (newest first)
+            const sortedServices = [...allServices].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (sortedServices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No services recorded yet.</td></tr>';
+                return;
+            }
+
+            sortedServices.forEach(service => {
+                const partsText = service.partsUsed && service.partsUsed.length > 0 ? service.partsUsed.join(', ') : 'N/A';
+                const costText = service.cost ? service.cost.toFixed(2) : '0.00';
+                const paymentBadge = service.paymentStatus ? 
+                    '<span class="badge badge-paid">Paid</span>' : 
+                    '<span class="badge badge-unpaid">Unpaid</span>';
+
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${service.date}</td>
+                    <td>${service.vehicleNumber}</td>
+                    <td>${service.customerName}</td>
+                    <td>${service.customerMobile}</td>
+                    <td>${service.vehicleType}</td>
+                    <td>${service.description}</td>
+                    <td>${partsText}</td>
+                    <td>₹${costText}</td>
+                    <td>${paymentBadge}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm me-2 ${currentUserRole !== 'owner' ? 'd-none' : ''}" onclick="editService('${service.id}')">
+                            <i class="fas fa-edit icon-small"></i>
+                            Edit
+                        </button>
+                        <button class="btn btn-danger btn-sm ${currentUserRole !== 'owner' ? 'd-none' : ''}" onclick="confirmDeleteService('${service.id}')">
+                            <i class="fas fa-trash-alt icon-small"></i>
+                            Delete
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        function filterCustomerServices() {
+            const searchTerm = document.getElementById('customerSearchInput').value.toLowerCase();
+            const paymentFilter = document.getElementById('paymentFilter').value;
+            const rows = document.getElementById('allCustomersTableBody').getElementsByTagName('tr');
+
+            for (let row of rows) {
+                const cells = row.getElementsByTagName('td');
+                let shouldShow = false;
+                
+                // Skip if this is the "no records" row
+                if (cells.length === 1 && cells[0].classList.contains('text-center')) {
+                    continue;
+                }
+
+                // Check payment filter first
+                let paymentMatch = true;
+                if (paymentFilter !== 'all') {
+                    const paymentCell = cells[8].textContent.toLowerCase();
+                    if (paymentFilter === 'paid' && paymentCell !== 'paid') {
+                        paymentMatch = false;
+                    } else if (paymentFilter === 'unpaid' && paymentCell !== 'unpaid') {
+                        paymentMatch = false;
+                    }
+                }
+
+                if (!paymentMatch) {
+                    row.style.display = 'none';
+                    continue;
+                }
+
+                // Check search term
+                for (let i = 0; i < cells.length - 1; i++) { // Skip the last cell (actions)
+                    const cellText = cells[i].textContent.toLowerCase();
+                    if (cellText.includes(searchTerm)) {
+                        shouldShow = true;
+                        break;
+                    }
+                }
+                
+                row.style.display = shouldShow ? '' : 'none';
+            }
+        }
+
+        window.editService = (id) => {
+            if (currentUserRole !== 'owner') {
+                showToast("Guests cannot edit service records.", "warning");
+                return;
+            }
+            const service = allServices.find(s => s.id === id);
+            if (service) {
+                document.getElementById('serviceId').value = service.id;
+                document.getElementById('serviceDate').value = service.date;
+                document.getElementById('vehicleType').value = service.vehicleType;
+                document.getElementById('customerName').value = service.customerName;
+                document.getElementById('customerMobile').value = service.customerMobile;
+                document.getElementById('vehicleNumber').value = service.vehicleNumber;
+                document.getElementById('serviceDescription').value = service.description;
+                document.getElementById('serviceCost').value = service.cost;
+                document.getElementById('partsUsed').value = service.partsUsed ? service.partsUsed.join(', ') : '';
+                document.getElementById('paymentStatus').checked = service.paymentStatus || false;
+                document.getElementById('paymentStatusText').textContent = service.paymentStatus ? 'Paid' : 'Unpaid';
+                showSection('services'); // Navigate to services section to edit
+                showToast("Editing service details.", "info");
+            }
+        };
+
+        window.confirmDeleteService = (id) => {
+            if (currentUserRole !== 'owner') {
+                showToast("Guests cannot delete service records.", "warning");
+                return;
+            }
+            showConfirmationModal("Are you sure you want to delete this service record?", () => deleteService(id));
+        };
+
+        function deleteService(id) {
+            if (currentUserRole !== 'owner') {
+                showToast("Guests cannot delete service records.", "warning");
+                return;
+            }
+            allServices = allServices.filter(service => service.id !== id);
+            saveDataToLocalStorage();
+            renderAllCustomersTable();
+            updateDashboardMetrics();
+            showToast("Service deleted successfully!", "success");
+        }
+
+        // --- Parts CRUD Operations ---
+        const partForm = document.getElementById('partForm');
+        partForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const partId = document.getElementById('partId').value;
+            const partName = document.getElementById('partName').value;
+            const partQuantity = parseInt(document.getElementById('partQuantity').value);
+            const partCost = parseFloat(document.getElementById('partCost').value);
+            const reorderLevel = parseInt(document.getElementById('reorderLevel').value);
+
+            const partData = {
+                id: partId || Date.now().toString(), // Generate a unique ID for new parts
+                name: partName,
+                quantity: partQuantity,
+                unitCost: partCost,
+                reorderLevel: reorderLevel,
+                timestamp: new Date().toISOString() // For sorting
+            };
+
+            try {
+                if (partId) {
+                    // Only owner can edit parts
+                    if (currentUserRole !== 'owner') {
+                        showToast("Guests cannot edit part records.", "warning");
+                        return;
+                    }
+                    // Update existing part
+                    const index = allParts.findIndex(p => p.id === partId);
+                    if (index !== -1) {
+                        allParts[index] = partData;
+                        showToast("Part updated successfully!", "success");
+                    } else {
+                        showToast("Part not found for update.", "danger");
+                    }
+                } else {
+                    // Both owner and guest can add new parts
+                    allParts.push(partData);
+                    showToast("Part added successfully!", "success");
+                }
+                saveDataToLocalStorage();
+                partForm.reset();
+                document.getElementById('partId').value = ''; // Clear ID after save
+                renderAllPartsTable(); // Re-render to reflect changes
+                updateDashboardMetrics(); // Update dashboard after changes
+            } catch (e) {
+                console.error("Error saving part:", e);
+                showToast("Error saving part.", "danger");
+            }
+        });
+
+        function renderAllPartsTable() {
+            const tbody = document.getElementById('allPartsTableBody');
+            tbody.innerHTML = ''; // Clear existing rows
+
+            // Sort parts by name
+            const sortedParts = [...allParts].sort((a, b) => a.name.localeCompare(b.name));
+
+            if (sortedParts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No parts recorded yet.</td></tr>';
+                return;
+            }
+
+            sortedParts.forEach(part => {
+                const statusClass = part.quantity <= part.reorderLevel ? 'text-danger fw-bold' : 'text-success';
+                const statusText = part.quantity <= part.reorderLevel ? 'Needs Reorder' : 'In Stock';
+                const costText = part.unitCost ? part.unitCost.toFixed(2) : '0.00';
+
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${part.name}</td>
+                    <td>${part.quantity}</td>
+                    <td>₹${costText}</td>
+                    <td>${part.reorderLevel}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm me-2 ${currentUserRole !== 'owner' ? 'd-none' : ''}" onclick="editPart('${part.id}')">
+                            <i class="fas fa-edit icon-small"></i>
+                            Edit
+                        </button>
+                        <button class="btn btn-danger btn-sm ${currentUserRole !== 'owner' ? 'd-none' : ''}" onclick="confirmDeletePart('${part.id}')">
+                            <i class="fas fa-trash-alt icon-small"></i>
+                            Delete
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        function filterParts() {
+            const searchTerm = document.getElementById('partsSearchInput').value.toLowerCase();
+            const rows = document.getElementById('allPartsTableBody').getElementsByTagName('tr');
+
+            for (let row of rows) {
+                const cells = row.getElementsByTagName('td');
+                let shouldShow = false;
+                
+                // Skip if this is the "no records" row
+                if (cells.length === 1 && cells[0].classList.contains('text-center')) {
+                    continue;
+                }
+
+                for (let i = 0; i < cells.length - 1; i++) { // Skip the last cell (actions)
+                    const cellText = cells[i].textContent.toLowerCase();
+                    if (cellText.includes(searchTerm)) {
+                        shouldShow = true;
+                        break;
+                    }
+                }
+                
+                row.style.display = shouldShow ? '' : 'none';
+            }
+        }
+
+        window.editPart = (id) => {
+            if (currentUserRole !== 'owner') {
+                showToast("Guests cannot edit part records.", "warning");
+                return;
+            }
+            const part = allParts.find(p => p.id === id);
+            if (part) {
+                document.getElementById('partId').value = part.id;
+                document.getElementById('partName').value = part.name;
+                document.getElementById('partQuantity').value = part.quantity;
+                document.getElementById('partCost').value = part.unitCost;
+                document.getElementById('reorderLevel').value = part.reorderLevel;
+                showSection('parts'); // Navigate to parts section to edit
+                showToast("Editing part details.", "info");
+            }
+        };
+
+        window.confirmDeletePart = (id) => {
+            if (currentUserRole !== 'owner') {
+                showToast("Guests cannot delete part records.", "warning");
+                return;
+            }
+            showConfirmationModal("Are you sure you want to delete this part?", () => deletePart(id));
+        };
+
+        function deletePart(id) {
+            if (currentUserRole !== 'owner') {
+                showToast("Guests cannot delete part records.", "warning");
+                return;
+            }
+            allParts = allParts.filter(part => part.id !== id);
+            saveDataToLocalStorage();
+            renderAllPartsTable();
+            updateDashboardMetrics();
+            showToast("Part deleted successfully!", "success");
+        }
+
+        // --- Dashboard Metrics Update ---
+        function updateDashboardMetrics() {
+            const today = new Date();
+            const todayString = today.toISOString().split('T')[0]; // YYYY-MM-DD
+
+            let todayRevenue = 0;
+            let totalServicesToday = 0;
+            let lowStockParts = 0;
+
+            allServices.forEach(service => {
+                if (service.date === todayString) {
+                    todayRevenue += service.cost || 0;
+                    totalServicesToday++;
+                }
+            });
+
+            allParts.forEach(part => {
+                if (part.quantity <= part.reorderLevel) {
+                    lowStockParts++;
+                }
+            });
+
+            document.getElementById('todayRevenue').textContent = `₹${todayRevenue.toFixed(2)}`;
+            document.getElementById('totalServicesToday').textContent = totalServicesToday;
+            document.getElementById('lowStockParts').textContent = lowStockParts;
+
+            // Update recent services table on home page
+            const recentServicesBody = document.getElementById('recentServicesTableBody');
+            recentServicesBody.innerHTML = '';
+            const recent = [...allServices].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 5); // Get 5 most recent
+            if (recent.length === 0) {
+                recentServicesBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No recent services.</td></tr>';
+            } else {
+                recent.forEach(service => {
+                    const paymentBadge = service.paymentStatus ? 
+                        '<span class="badge badge-paid">Paid</span>' : 
+                        '<span class="badge badge-unpaid">Unpaid</span>';
+                    const row = recentServicesBody.insertRow();
+                    row.innerHTML = `
+                        <td>${service.date}</td>
+                        <td>${service.vehicleNumber}</td>
+                        <td>${service.customerName}</td>
+                        <td>${service.description}</td>
+                        <td>₹${service.cost ? service.cost.toFixed(2) : '0.00'}</td>
+                        <td>${paymentBadge}</td>
+                    `;
+                });
+            }
+        }
+
+        // --- Reports Generation ---
+        document.getElementById('generateReportBtn').addEventListener('click', generateReport);
+
+        function generateReport() {
+            const startDateStr = document.getElementById('reportStartDate').value;
+            const endDateStr = document.getElementById('reportEndDate').value;
+
+            if (!startDateStr || !endDateStr) {
+                showToast("Please select both start and end dates for the report.", "warning");
+                return;
+            }
+
+            const startDate = new Date(startDateStr);
+            const endDate = new Date(endDateStr);
+            endDate.setDate(endDate.getDate() + 1); // Include end date in range
+
+            let totalRevenue = 0;
+            let totalServices = 0;
+
+            allServices.forEach(service => {
+                const serviceDate = new Date(service.date);
+                if (serviceDate >= startDate && serviceDate < endDate) {
+                    totalRevenue += service.cost || 0;
+                    totalServices++;
+                }
+            });
+
+            document.getElementById('totalReportRevenue').textContent = `₹${totalRevenue.toFixed(2)}`;
+            document.getElementById('totalReportServices').textContent = totalServices;
+            showToast("Report generated successfully!", "success");
+        }
+
+        // --- Export Data Functions ---
+        function exportCustomerData() {
+            if (allServices.length === 0) {
+                showToast("No customer data to export.", "warning");
+                return;
+            }
+
+            const workbook = XLSX.utils.book_new();
+            
+            // Services Sheet
+            const servicesData = allServices.map(s => ({
+                Date: s.date,
+                'Vehicle Type': s.vehicleType,
+                'Customer Name': s.customerName,
+                'Customer Mobile': s.customerMobile,
+                'Vehicle Number': s.vehicleNumber,
+                'Work Done': s.description,
+                'Parts Used': s.partsUsed ? s.partsUsed.join(', ') : '',
+                'Cost (₹)': s.cost,
+                'Payment Status': s.paymentStatus ? 'Paid' : 'Unpaid'
+            }));
+            
+            const servicesWs = XLSX.utils.json_to_sheet(servicesData);
+            XLSX.utils.book_append_sheet(workbook, servicesWs, "Customer Services");
+            
+            XLSX.writeFile(workbook, "MaaNarmadaMotors_CustomerData.xlsx");
+            showToast("Customer data exported to Excel successfully!", "success");
+        }
+
+        function exportPartsData() {
+            if (allParts.length === 0) {
+                showToast("No parts data to export.", "warning");
+                return;
+            }
+
+            const workbook = XLSX.utils.book_new();
+            
+            // Parts Sheet
+            const partsData = allParts.map(p => ({
+                'Part Name': p.name,
+                'Quantity': p.quantity,
+                'Unit Cost (₹)': p.unitCost,
+                'Reorder Level': p.reorderLevel,
+                'Status': p.quantity <= p.reorderLevel ? 'Needs Reorder' : 'In Stock'
+            }));
+            
+            const partsWs = XLSX.utils.json_to_sheet(partsData);
+            XLSX.utils.book_append_sheet(workbook, partsWs, "Parts Inventory");
+            
+            XLSX.writeFile(workbook, "MaaNarmadaMotors_PartsData.xlsx");
+            showToast("Parts data exported to Excel successfully!", "success");
+        }
+
+        function exportAllData() {
+            if (!allServices.length && !allParts.length) {
+                showToast("No data to export.", "warning");
+                return;
+            }
+
+            const workbook = XLSX.utils.book_new();
+
+            // Services Sheet
+            if (allServices.length > 0) {
+                const servicesData = allServices.map(s => ({
+                    Date: s.date,
+                    'Vehicle Type': s.vehicleType,
+                    'Customer Name': s.customerName,
+                    'Customer Mobile': s.customerMobile,
+                    'Vehicle Number': s.vehicleNumber,
+                    'Work Done': s.description,
+                    'Parts Used': s.partsUsed ? s.partsUsed.join(', ') : '',
+                    'Cost (₹)': s.cost,
+                    'Payment Status': s.paymentStatus ? 'Paid' : 'Unpaid'
+                }));
+                const servicesWs = XLSX.utils.json_to_sheet(servicesData);
+                XLSX.utils.book_append_sheet(workbook, servicesWs, "Services");
+            }
+
+            // Parts Sheet
+            if (allParts.length > 0) {
+                const partsData = allParts.map(p => ({
+                    'Part Name': p.name,
+                    'Quantity': p.quantity,
+                    'Unit Cost (₹)': p.unitCost,
+                    'Reorder Level': p.reorderLevel,
+                    'Status': p.quantity <= p.reorderLevel ? 'Needs Reorder' : 'In Stock'
+                }));
+                const partsWs = XLSX.utils.json_to_sheet(partsData);
+                XLSX.utils.book_append_sheet(workbook, partsWs, "Parts Inventory");
+            }
+
+            XLSX.writeFile(workbook, "MaaNarmadaMotors_AllData.xlsx");
+            showToast("All data exported to Excel successfully!", "success");
+        }
+
+        // --- Reset Application ---
+        document.getElementById('resetAppBtn').addEventListener('click', () => {
+            if (currentUserRole !== 'owner') {
+                showToast("Guests cannot reset the application.", "warning");
+                return;
+            }
+            showConfirmationModal("Want to reset? This will delete ALL your data.", async () => {
+                localStorage.removeItem('services');
+                localStorage.removeItem('parts');
+                allServices = [];
+                allParts = [];
+                renderAllCustomersTable();
+                renderAllPartsTable();
+                updateDashboardMetrics();
+                showToast("Application reset and all data deleted successfully!", "success");
+                showLoginPage();
+            });
+        });
+
+        // --- Apply Permissions based on User Role ---
+        function applyPermissions() {
+            const resetAppBtn = document.getElementById('resetAppBtn');
+
+            if (currentUserRole === 'owner') {
+                resetAppBtn.classList.remove('d-none'); // Show reset button for owner
+            } else {
+                resetAppBtn.classList.add('d-none'); // Hide reset button for guest
+            }
+
+            // Re-render tables to update edit/delete button visibility
+            renderAllCustomersTable();
+            renderAllPartsTable();
+        }
+    </script>
+     <!-- Forget Password JS -->
+    <script src="forget-password.js"></script>
+</body>
+</html>
